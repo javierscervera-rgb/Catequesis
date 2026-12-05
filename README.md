@@ -8,6 +8,7 @@ Web de la catequesis parroquial, publicada con GitHub Pages.
 | `oratorios.html` | Oratorios: lista con filtros, ficha y folleto en PDF (`oratorio-pdf.js`) |
 | `catequesis-parroquia.html` | Juniors y Postcomunión: lista, ficha y Lectio Divina en PDF (`catequesis-pdf.js` + `lectio-plantilla.pdf`) |
 | `catequesis-sesion.html` | Sesión de domingo en letra grande para el móvil (`?s=<id>`) |
+| `consulta.html` | Versión de consulta móvil, solo lectura, para los 5 cursos (`?g=1`, `2`, `3`, `juniors`, `postcomunion`; opcional `&id=<id>`). Abre la próxima ficha por fecha |
 
 Los datos están en `oratorios.json` y `catequesis-parroquia.json`. Las páginas los guardan solas
 con un token *fine-grained* de GitHub (permiso **Contents: Read and write** sobre este repositorio),

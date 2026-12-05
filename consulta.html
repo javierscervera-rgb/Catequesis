@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171310">
+<title>Consulta · Catequesis</title>
+<meta property="og:title" content="Catequesis · versión de consulta">
+<meta property="og:description" content="Fichas de oratorios y sesiones de domingo, para leer en el móvil.">
+<style>
+  :root {
+    --bg: #171310; --card: #201D18; --accent: #CD8B75; --accent2: #D88972; --btn2: #292420;
+    --tx: #F0E8DC; --tx2: #AA9D8F; --bd: #37312B; --oro: #D9B36A; --c: var(--accent);
+    --fs: 20px; color-scheme: dark;
+  }
+  html[data-tema="claro"] {
+    --bg: #F6F0E7; --card: #FFFBF5; --accent: #B5604A; --accent2: #A4533F; --btn2: #EFE6DA;
+    --tx: #2A241D; --tx2: #7A6E60; --bd: #DDD2C3; --oro: #8E6A12; color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--tx); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--fs); line-height: 1.5; -webkit-text-size-adjust: 100%; }
+  button { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+
+  #bar { position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; align-items: center; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); background: var(--bg); border-bottom: 1px solid var(--bd); font-size: 16px; }
+  #bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--c); }
+  #bar .sp { flex: 1; min-width: 0; }
+  #grupo { font-weight: 700; font-size: 15px; color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ib { height: 40px; min-width: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--bd); background: var(--btn2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: var(--tx); font-size: 16px; white-space: nowrap; }
+  .ib:disabled { opacity: .35; cursor: default; }
+  .ib.pri { background: var(--c); border-color: var(--c); color: #fff; font-weight: 600; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 16px 14px 110px; }
+  .cab { margin: 4px 0 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { display: inline-block; font-size: .6em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); border: 1px solid var(--c); border-radius: 99px; padding: 2px 10px; }
+  .chip.prox { background: var(--c); color: #fff; }
+  .chip.gris { color: var(--tx2); border-color: var(--bd); }
+  .sup { font-size: .7em; color: var(--tx2); margin-top: 8px; }
+  h1 { font-size: 1.5em; line-height: 1.2; margin: 6px 0 4px; }
+  h1 .n { color: var(--c); margin-right: .25em; }
+  .subt { font-style: italic; color: var(--accent2); font-size: 1.02em; }
+  .pasaje { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic; color: var(--oro); font-size: 1.05em; }
+  .fecha { font-size: .78em; color: var(--tx); margin-top: 6px; font-weight: 600; }
+
+  .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+  .dato { background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 8px 12px; min-width: 0; }
+  .dato.ancho { grid-column: 1 / -1; }
+  .dato small { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--tx2); font-weight: 700; }
+  .dato span { font-size: .82em; overflow-wrap: anywhere; }
+
+  section { background: var(--card); border: 1px solid var(--bd); border-radius: 16px; padding: 13px 16px 15px; margin: 0 0 14px; }
+  section h2 { margin: 0 0 6px; font-size: .62em; letter-spacing: .1em; text-transform: uppercase; color: var(--tx2); font-weight: 700; display: flex; gap: 8px; align-items: baseline; }
+  section h2 .num { color: var(--c); font-size: 1.3em; letter-spacing: 0; }
+  section p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  section .rub { font-style: italic; color: var(--tx2); font-size: .85em; margin-bottom: 6px; }
+  section .vacio { color: var(--tx2); opacity: .6; font-size: .8em; }
+  section.vacia { padding-bottom: 10px; }
+  .biblia p { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 1.05em; line-height: 1.6; }
+  .biblia .ref { font-style: italic; color: var(--oro); margin-bottom: 8px; }
+  .versiculo p { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-style: italic; color: var(--oro); text-align: center; font-size: 1.1em; }
+  .gracia p { font-weight: 600; }
+  ol { margin: 0; padding-left: 1.3em; } ol li { margin: 0 0 .55em; white-space: pre-wrap; } ol li::marker { color: var(--c); font-weight: 700; }
+  .oracion p { font-style: italic; } .oracion p + p { margin-top: .6em; }
+  .oracion .saludo { font-style: normal; color: var(--oro); font-family: "Iowan Old Style", Palatino, Georgia, serif; margin-bottom: .3em; }
+  .notas { border-style: dashed; }
+  .acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .acciones .ib { height: 46px; padding: 0 18px; flex: 1 1 auto; }
+
+  /* Navegación inferior */
+  #nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--bd); padding: 8px 10px; padding-bottom: max(8px, env(safe-area-inset-bottom)); font-size: 15px; }
+  #nav .in { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch; }
+  #nav button { border: 1px solid var(--bd); background: var(--card); border-radius: 12px; padding: 7px 10px; cursor: pointer; text-align: left; min-height: 54px; min-width: 0; line-height: 1.25; }
+  #nav button small { display: block; color: var(--tx2); font-size: 12px; }
+  #nav button span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  #nav #sig { text-align: right; }
+  #nav #hoy { text-align: center; padding: 7px 12px; }
+  #nav button:disabled { opacity: .35; cursor: default; }
+
+  /* Índice */
+  #lista { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; font-size: 17px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  #lista .top { position: sticky; top: 0; display: flex; align-items: center; gap: 10px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); background: var(--bg); border-bottom: 1px solid var(--bd); }
+  #lista .top b { flex: 1; color: var(--c); }
+  #lista .cuerpo { max-width: 760px; margin: 0 auto; padding: 4px 12px; }
+  #lista h3 { font-size: 13px; color: var(--tx2); text-transform: uppercase; letter-spacing: .08em; margin: 18px 4px 6px; }
+  .item { display: flex; gap: 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--bd); background: var(--card); border-radius: 12px; margin-bottom: 7px; cursor: pointer; text-align: left; line-height: 1.3; }
+  .item b { color: var(--c); min-width: 2.2em; text-align: right; flex: none; }
+  .item small { display: block; color: var(--tx2); font-size: .82em; margin-top: 2px; }
+  .item.act { border-color: var(--c); box-shadow: inset 4px 0 0 var(--c); }
+  .item.pas { opacity: .62; }
+  .item .px { color: var(--c); font-weight: 700; }
+
+  /* Selector de curso */
+  .cursos { display: grid; gap: 10px; margin-top: 10px; }
+  .cursos a { display: block; padding: 16px; border: 1px solid var(--bd); border-left: 5px solid var(--cc); background: var(--card); border-radius: 14px; text-decoration: none; color: var(--tx); font-weight: 600; }
+  .cursos a small { display: block; color: var(--tx2); font-weight: 400; font-size: .75em; }
+  .msg { color: var(--tx2); text-align: center; padding: 40px 10px; font-size: 18px; }
+  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--c); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 16px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 40; }
+  #toast.on { opacity: 1; }
+</style>
+<script>
+  (function () {
+    var t = null, fs = null;
+    try { t = localStorage.getItem("catequesis-tema"); fs = localStorage.getItem("catequesis-letra"); } catch (e) {}
+    if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro";
+    document.documentElement.setAttribute("data-tema", t);
+    if (fs) document.documentElement.style.setProperty("--fs", fs + "px");
+  })();
+</script>
+</head>
+<body>
+<header id="bar">
+  <a class="ib" href="index.html" title="Inicio" aria-label="Inicio">⌂</a>
+  <button class="ib hidden" id="verLista" title="Todas las fichas" aria-label="Todas las fichas">☰</button>
+  <div class="sp"><div id="grupo"></div></div>
+  <button class="ib" id="menos" title="Letra más pequeña" aria-label="Letra más pequeña">A−</button>
+  <button class="ib" id="mas" title="Letra más grande" aria-label="Letra más grande">A+</button>
+  <button class="ib" id="tema" title="Modo día / noche" aria-label="Modo día / noche">◐</button>
+</header>
+<main id="main"><div class="msg">Cargando…</div></main>
+<nav id="nav" class="hidden" aria-label="Fichas">
+  <div class="in">
+    <button id="ant"><small>← Anterior</small><span></span></button>
+    <button id="hoy" title="Ir a la próxima ficha"><small>Ir a</small><span>Próxima</span></button>
+    <button id="sig"><small>Siguiente →</small><span></span></button>
+  </div>
+</nav>
+<div id="lista" class="hidden" role="dialog" aria-label="Todas las fichas">
+  <div class="top"><b id="listaTit"></b><button class="ib" id="cerrarLista" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpo" id="listaCuerpo"></div>
+</div>
+
+<script src="catequesis-pdf.js"></script>
+<script src="oratorio-pdf.js"></script>
+<script>
+(() => {
+  "use strict";
+  /* Versión de consulta: solo lectura. No hay ningún campo editable y no se guarda nada salvo letra y tema. */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const txt = v => String(v ?? "").trim();
+  const DIAS_L = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const fechaD = f => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+  const fechaLarga = f => { const d = fechaD(f); return d ? `${DIAS_L[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}` : ""; };
+  const fechaCorta = f => { const d = fechaD(f); return d ? `${DIAS_L[d.getDay()].slice(0, 3)} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}` : ""; };
+  const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const num = s => parseInt(s, 10) || 0;
+  const ROM = { I: 1, V: 5, X: 10, L: 50 };
+  const romano = t => [...t].reduce((n, c, i, a) => n + (ROM[c] < (ROM[a[i + 1]] || 0) ? -ROM[c] : ROM[c]), 0);
+  const numSerie = s => { s = s || ""; let m = /^\s*(\d+)/.exec(s); if (m) return +m[1]; m = /^\s*\S+\s+([IVXL]+)\b/.exec(s); return m ? romano(m[1]) : 9999; };
+  let toastT;
+  function toast(m) {
+    let el = $("toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.textContent = m; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2200);
+  }
+
+  /* ---------- Cursos ---------- */
+  const GRUPOS = {
+    "1": { nom: "Oratorio de 1º", corto: "1º Oratorio", color: "#6E9A57", tipo: "or", curso: "1", dia: "Viernes" },
+    "2": { nom: "Oratorio de 2º", corto: "2º Oratorio", color: "#C9963A", tipo: "or", curso: "2", dia: "Martes" },
+    "3": { nom: "Oratorio de 3º", corto: "3º Oratorio", color: "#8E6FBF", tipo: "or", curso: "3", dia: "Miércoles" },
+    "juniors": { nom: "Juniors", corto: "Juniors", color: "#4F86B5", tipo: "cat", nivel: "Juniors", dia: "Domingo" },
+    "postcomunion": { nom: "Postcomunión", corto: "Postcomunión", color: "#CD8B75", tipo: "cat", nivel: "Postcomunión", dia: "Domingo" }
+  };
+  // Momentos del oratorio, en el orden del folleto (igual que en oratorios.html)
+  const MOMENTOS = [
+    { f: "gracia", t: "Gracia de la reunión", cls: "gracia" },
+    { f: "preparacion", n: 1, t: "Preparación previa" },
+    { f: "entrada", n: 2, t: "Entrada y saludo personal", r: "Ponemos música tranquila con el altavoz." },
+    { n: 3, t: "Oración de la semana y oración en voz alta", r: "De pie, alrededor de la alfombra, con las manos juntas. Señal de la cruz, oración de la semana y gloria. Después, con las manos extendidas, el catequista hace su oración en voz alta y los niños van repitiendo.", soloRubrica: true },
+    { f: "memoria", n: 4, t: "Memoria del encuentro anterior" },
+    { f: "oracionCorazon", n: 5, t: "Oración del corazón y canto meditativo" },
+    { f: "introPalabra", n: 6, t: "Introducción a la Palabra de Dios" },
+    { f: "escuchaPalabra", n: 7, t: "Escucha de la Palabra", cls: "biblia" },
+    { f: "comentario", n: 8, t: "Comentario de la Palabra" },
+    { f: "versiculo", t: "Versículo clave", cls: "versiculo" },
+    { f: "aplicacion", n: 9, t: "Aplicación a la vida" },
+    { f: "oracionesComun", n: 10, t: "Oraciones en común" },
+    { f: "oracionFinal", n: 11, t: "Oración final y canto de salida" },
+    { f: "despedida", n: 12, t: "Despedida y salida" }
+  ];
+
+  /* ---------- Datos: archivo publicado + cambios locales de quien edita en este navegador ---------- */
+  async function cargar(ruta, clave) {
+    let regs = [];
+    try { const r = await fetch(ruta + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok) regs = (await r.json()).registros || []; } catch (_) {}
+    try {
+      const loc = JSON.parse(localStorage.getItem(clave) || "null");
+      if (loc && loc.registros) {
+        const m = new Map(regs.map(r => [String(r.id), r]));
+        for (const r of loc.registros) { const p = m.get(String(r.id)); if (!p || (+r.mod || 0) > (+p.mod || 0)) m.set(String(r.id), r); }
+        for (const id in (loc.borrados || {})) { const p = m.get(id); if (p && loc.borrados[id] >= (+p.mod || 0)) m.delete(id); }
+        regs = [...m.values()];
+      }
+    } catch (_) {}
+    return regs.map(r => Object.assign({}, r, { id: String(r.id) }));
+  }
+
+  // Orden cronológico; las fichas sin fecha van al final en su orden natural
+  const ordenOr = (a, b) => (a.fecha || "9999").localeCompare(b.fecha || "9999") || num(a.n) - num(b.n);
+  const ordenCat = (a, b) => (a.fecha || "9999").localeCompare(b.fecha || "9999") || numSerie(a.serie) - numSerie(b.serie) || num(a.sesion) - num(b.sesion);
+
+  const numero = r => G.tipo === "or" ? txt(r.n) : txt(r.sesion);
+  const titulo = r => (G.tipo === "or" ? txt(r.nombre) || txt(r.cronologia) : txt(r.titulo)) || "Sin título";
+  const etiqueta = r => (numero(r) ? numero(r) + ". " : "") + titulo(r);
+
+  /* ---------- Estado ---------- */
+  const params = new URLSearchParams(location.search);
+  const clave = (params.get("g") || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const G = GRUPOS[clave];
+  let fichas = [], pos = -1, iProx = -1, hayFutura = true;
+
+  function proxima() {
+    const h = hoyISO();
+    let i = fichas.findIndex(r => r.fecha && r.fecha >= h);
+    hayFutura = i >= 0;
+    if (i < 0) { for (let k = fichas.length - 1; k >= 0; k--) if (fichas[k].fecha) { i = k; break; } }
+    return i < 0 ? 0 : i;
+  }
+
+  /* ---------- Pintar una ficha ---------- */
+  const p = t => txt(t) ? `<p>${esc(txt(t))}</p>` : "";
+  const vacio = `<p class="vacio">Sin rellenar</p>`;
+  const bloque = (h2, cuerpo, cls) => `<section class="${cls || ""}${cuerpo ? "" : " vacia"}"><h2>${h2}</h2>${cuerpo || vacio}</section>`;
+  const dato = (lbl, v, ancho) => txt(v) ? `<div class="dato${ancho ? " ancho" : ""}"><small>${lbl}</small><span>${esc(txt(v))}</span></div>` : "";
+
+  function fichaOratorio(r) {
+    const cita = txt(r.escuchaPalabra).split("\n")[0];
+    const datos = [
+      dato("Tiempo", r.tiempo), dato("Nº original", r.numOriginal),
+      dato("Cronología", r.cronologia, true),
+      dato("Texto", cita.slice(0, 80), true),
+      dato("Oración en voz alta", r.oracion, true),
+      dato("Canto meditativo", r.canto), dato("Canto final", r.cantoFinal)
+    ].join("");
+    const momentos = MOMENTOS.map(s => {
+      const h2 = (s.n ? `<span class="num">${s.n}</span>` : "") + esc(s.t);
+      const rub = s.r ? `<p class="rub">${esc(s.r)}</p>` : "";
+      if (s.soloRubrica) return `<section><h2>${h2}</h2>${rub}${txt(r.oracion) ? `<p><b>Oración en voz alta:</b> ${esc(txt(r.oracion))}</p>` : ""}</section>`;
+      const c = p(r[s.f]);
+      return bloque(h2, c ? rub + c : "", s.cls);
+    }).join("");
+    return `
+      <div class="cab">
+        <div class="chips">
+          <span class="chip">${esc(G.corto)}</span>
+          ${r.revisado ? `<span class="chip gris">Revisado</span>` : ""}
+          ${r.realizado ? `<span class="chip gris">Realizado</span>` : ""}
+        </div>
+        <h1>${numero(r) ? `<span class="n">${esc(numero(r))}</span>` : ""}${esc(titulo(r))}</h1>
+        ${txt(r.subtitulo) ? `<div class="subt">${esc(txt(r.subtitulo))}</div>` : ""}
+        <div class="fecha">${r.fecha ? esc(fechaLarga(r.fecha)) : "Sin fecha"}</div>
+      </div>
+      ${datos ? `<div class="datos">${datos}</div>` : ""}
+      ${momentos}
+      ${bloque("Comentarios de D. Javier", p(r.comentarios), "notas")}
+      ${bloque("Observaciones", p(r.observaciones), "notas")}`;
+  }
+
+  function fichaCatequesis(r) {
+    const qs = (window.CatequesisPDF ? CatequesisPDF.preguntas(r) : [r.pregunta1, r.pregunta2, r.pregunta3]).filter(q => txt(q));
+    const or = [r.oracion1, r.oracion2].filter(t => txt(t));
+    return `
+      <div class="cab">
+        <div class="chips"><span class="chip">${esc(G.corto)}</span></div>
+        ${txt(r.serie) ? `<div class="sup">${esc(txt(r.serie))}</div>` : ""}
+        <h1>${numero(r) ? `<span class="n">${esc(numero(r))}</span>` : ""}${esc(titulo(r))}</h1>
+        ${txt(r.pasaje) ? `<div class="pasaje">${esc(txt(r.pasaje))}</div>` : ""}
+        <div class="fecha">${r.fecha ? esc(fechaLarga(r.fecha)) : "Sin fecha"}</div>
+      </div>
+      ${bloque("Descripción", p(r.descripcion))}
+      ${bloque("Objetivo", p(r.objetivo))}
+      ${bloque("Resumen", p(r.resumen))}
+      ${bloque("Texto", txt(r.texto) ? (txt(r.pasaje) ? `<p class="ref">${esc(txt(r.pasaje))}</p>` : "") + p(r.texto) : "", "biblia")}
+      ${bloque("Explicación", p(r.explicacion))}
+      ${bloque("Dinámica", p(r.dinamica))}
+      ${bloque("Preguntas", qs.length ? `<ol>${qs.map(q => `<li>${esc(txt(q))}</li>`).join("")}</ol>` : "")}
+      ${bloque("Oración", or.length ? `<p class="saludo">Querido Jesús:</p>` + or.map(t => p(t)).join("") : "", "oracion")}`;
+  }
+
+  const enlace = r => location.origin + location.pathname + "?g=" + clave + (r ? "&id=" + encodeURIComponent(r.id) : "");
+
+  function mostrar(i, { scroll = true, historial = true } = {}) {
+    if (i < 0 || i >= fichas.length) return;
+    pos = i;
+    const r = fichas[i];
+    document.title = `${etiqueta(r)} · ${G.nom}`;
+    $("main").innerHTML = (G.tipo === "or" ? fichaOratorio(r) : fichaCatequesis(r)) + `
+      <div class="acciones">
+        <button class="ib" id="pdf">${G.tipo === "or" ? "Folleto en PDF" : "Ficha en PDF"}</button>
+        <button class="ib" id="compartir">Compartir</button>
+        <a class="ib" href="https://wa.me/?text=${encodeURIComponent(`${etiqueta(r)} (${G.nom})\n${enlace(r)}`)}" target="_blank" rel="noopener">WhatsApp</a>
+      </div>`;
+    if (i === iProx) $("main").querySelector(".chips").insertAdjacentHTML("beforeend", `<span class="chip prox">${hayFutura ? "Próxima" : "Última con fecha"}</span>`);
+    $("compartir").onclick = compartir;
+    $("pdf").onclick = async () => {
+      const b = $("pdf"), t = b.textContent; b.disabled = true; b.textContent = "Preparando…";
+      try { await (G.tipo === "or" ? OratorioPDF : CatequesisPDF).descargar(r); } catch (e) { console.error(e); toast("No se pudo crear el PDF"); }
+      b.disabled = false; b.textContent = t;
+    };
+    const ant = fichas[i - 1], sig = fichas[i + 1];
+    $("ant").disabled = !ant; $("ant").querySelector("span").textContent = ant ? etiqueta(ant) : "—";
+    $("sig").disabled = !sig; $("sig").querySelector("span").textContent = sig ? etiqueta(sig) : "—";
+    $("hoy").disabled = i === iProx;
+    if (historial) history.replaceState(null, "", "?g=" + clave + "&id=" + encodeURIComponent(r.id));
+    if (scroll) window.scrollTo(0, 0);
+  }
+
+  /* ---------- Índice de fichas ---------- */
+  function abrirLista() {
+    let html = "", mes = null;
+    const h = hoyISO();
+    fichas.forEach((r, i) => {
+      const d = fechaD(r.fecha), m = d ? `${MESES[d.getMonth()]} ${d.getFullYear()}` : "Sin fecha";
+      if (m !== mes) { html += `<h3>${esc(m)}</h3>`; mes = m; }
+      const cls = ["item", i === pos ? "act" : "", r.fecha && r.fecha < h ? "pas" : ""].join(" ");
+      html += `<button class="${cls}" data-i="${i}"><b>${esc(numero(r))}</b><span>${esc(titulo(r))}<small>${r.fecha ? esc(fechaCorta(r.fecha)) : ""}${i === iProx ? ` · <span class="px">${hayFutura ? "Próxima" : "Última con fecha"}</span>` : ""}</small></span></button>`;
+    });
+    $("listaCuerpo").innerHTML = html;
+    $("lista").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    const act = $("listaCuerpo").querySelector(".act");
+    if (act) act.scrollIntoView({ block: "center" });
+  }
+  function cerrarLista() { $("lista").classList.add("hidden"); document.body.style.overflow = ""; }
+  $("listaCuerpo").addEventListener("click", e => { const b = e.target.closest(".item"); if (b) { cerrarLista(); mostrar(+b.dataset.i); } });
+  $("cerrarLista").onclick = cerrarLista;
+  $("verLista").onclick = abrirLista;
+
+  /* ---------- Navegación: botones, teclado y deslizar ---------- */
+  $("ant").onclick = () => mostrar(pos - 1);
+  $("sig").onclick = () => mostrar(pos + 1);
+  $("hoy").onclick = () => mostrar(iProx);
+  document.addEventListener("keydown", e => {
+    if (!fichas.length || !$("lista").classList.contains("hidden")) { if (e.key === "Escape") cerrarLista(); return; }
+    if (e.key === "ArrowLeft") mostrar(pos - 1); else if (e.key === "ArrowRight") mostrar(pos + 1);
+  });
+  let tx = null, ty = 0, tt = 0;
+  $("main").addEventListener("touchstart", e => { if (e.touches.length !== 1) { tx = null; return; } tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now(); }, { passive: true });
+  $("main").addEventListener("touchend", e => {
+    if (tx == null || !fichas.length) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+    if (Date.now() - tt < 600 && Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) mostrar(pos + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  /* ---------- Compartir, letra y tema ---------- */
+  async function compartir() {
+    const r = fichas[pos], url = enlace(r), t = r ? `${etiqueta(r)} · ${G.nom}` : G.nom;
+    if (navigator.share) { try { await navigator.share({ title: t, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(url); toast("Enlace copiado"); } catch (_) { prompt("Copia el enlace:", url); }
+  }
+  const fsAhora = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fs")) || 20;
+  const fsPoner = v => { v = Math.max(15, Math.min(34, v)); document.documentElement.style.setProperty("--fs", v + "px"); try { localStorage.setItem("catequesis-letra", v); } catch (_) {} };
+  $("menos").onclick = () => fsPoner(fsAhora() - 2);
+  $("mas").onclick = () => fsPoner(fsAhora() + 2);
+  const colorTema = () => { document.querySelector('meta[name="theme-color"]').content = document.documentElement.getAttribute("data-tema") === "claro" ? "#F6F0E7" : "#171310"; };
+  $("tema").onclick = () => {
+    const t = document.documentElement.getAttribute("data-tema") === "claro" ? "oscuro" : "claro";
+    document.documentElement.setAttribute("data-tema", t); colorTema();
+    try { localStorage.setItem("catequesis-tema", t); } catch (_) {}
+  };
+  colorTema();
+
+  /* ---------- Arranque ---------- */
+  (async () => {
+    if (!G) {
+      document.title = "Versión de consulta · Catequesis";
+      $("grupo").textContent = "Versión de consulta";
+      $("main").innerHTML = `<h1>¿Qué curso quieres consultar?</h1><div class="cursos">${Object.entries(GRUPOS).map(([k, g]) =>
+        `<a href="?g=${k}" style="--cc:${g.color}">${esc(g.nom)}<small>${esc(g.dia)}</small></a>`).join("")}</div>`;
+      return;
+    }
+    document.documentElement.style.setProperty("--c", G.color);
+    $("grupo").textContent = G.corto;
+    $("listaTit").textContent = G.nom;
+    const regs = G.tipo === "or" ? await cargar("oratorios.json", "oratorios-db") : await cargar("catequesis-parroquia.json", "catequesis-db");
+    fichas = G.tipo === "or" ? regs.filter(r => String(r.curso) === G.curso).sort(ordenOr) : regs.filter(r => r.nivel === G.nivel).sort(ordenCat);
+    if (!fichas.length) { $("main").innerHTML = `<div class="msg">No se han podido cargar las fichas.</div>`; return; }
+    ["verLista", "nav"].forEach(id => $(id).classList.remove("hidden"));
+    iProx = proxima();
+    if (!hayFutura) { $("hoy").title = "Ir a la última ficha con fecha"; $("hoy").querySelector("span").textContent = "Última"; }
+    const id = params.get("id"), i = id ? fichas.findIndex(r => r.id === id) : -1;
+    mostrar(i >= 0 ? i : iProx, { historial: i >= 0 });
+  })();
+})();
+</script>
+</body>
+</html>

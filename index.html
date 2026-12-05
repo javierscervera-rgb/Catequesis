@@ -41,6 +41,10 @@
   .card .prox small { display: block; color: var(--tx2); font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; }
   .card .prox b { font-weight: 600; }
   .card .ir { position: absolute; right: 16px; bottom: 14px; color: var(--accent2); font-size: 1.2rem; }
+  .cw { display: flex; flex-direction: column; gap: 8px; }
+  .cw a.card { flex: 1; }
+  a.movil { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--bd); border-radius: 12px; background: var(--btn2); color: var(--tx); text-decoration: none; font-size: .92rem; font-weight: 600; }
+  a.movil:hover, a.movil:focus-visible { border-color: var(--accent); outline: none; }
   .extra { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
   .extra a { color: var(--tx2); text-decoration: none; border: 1px solid var(--bd); border-radius: 99px; padding: 8px 14px; font-size: .88rem; background: var(--card); }
   .extra a:hover { color: var(--tx); border-color: var(--accent); }
@@ -64,39 +68,58 @@
 
   <h2>Oratorios</h2>
   <div class="grid g3">
+    <div class="cw">
     <a class="card" href="oratorios.html?curso=1#lista" style="--c:#6E9A57" data-or="1">
       <div class="top"><span class="nom">Primero</span><span class="dia">Viernes</span></div>
       <div class="cuenta">Oratorio de primer curso</div>
       <div class="prox"></div><span class="ir">→</span>
     </a>
+
+    <a class="movil" href="consulta.html?g=1">📱 Versión de consulta móvil</a>
+    </div>
+    <div class="cw">
     <a class="card" href="oratorios.html?curso=2#lista" style="--c:#C9963A" data-or="2">
       <div class="top"><span class="nom">Segundo</span><span class="dia">Martes</span></div>
       <div class="cuenta">Oratorio de segundo curso</div>
       <div class="prox"></div><span class="ir">→</span>
     </a>
+
+    <a class="movil" href="consulta.html?g=2">📱 Versión de consulta móvil</a>
+    </div>
+    <div class="cw">
     <a class="card" href="oratorios.html?curso=3#lista" style="--c:#8E6FBF" data-or="3">
       <div class="top"><span class="nom">Tercero</span><span class="dia">Miércoles</span></div>
       <div class="cuenta">Oratorio de tercer curso</div>
       <div class="prox"></div><span class="ir">→</span>
     </a>
+
+    <a class="movil" href="consulta.html?g=3">📱 Versión de consulta móvil</a>
+    </div>
   </div>
 
   <h2>Catequesis de domingo</h2>
   <div class="grid g2">
+    <div class="cw">
     <a class="card" href="catequesis-parroquia.html?nivel=Juniors#lista" style="--c:#4F86B5" data-nivel="Juniors">
       <div class="top"><span class="nom">Juniors</span><span class="dia">Domingo</span></div>
       <div class="cuenta">Lectio Divina · El Credo, los Mandamientos y los Sacramentos</div>
       <div class="prox"></div><span class="ir">→</span>
     </a>
+
+    <a class="movil" href="consulta.html?g=juniors">📱 Versión de consulta móvil</a>
+    </div>
+    <div class="cw">
     <a class="card" href="catequesis-parroquia.html?nivel=Postcomuni%C3%B3n#lista" style="--c:#CD8B75" data-nivel="Postcomunión">
       <div class="top"><span class="nom">Postcomunión</span><span class="dia">Domingo</span></div>
       <div class="cuenta">Lectio Divina · siete bloques después de la Primera Comunión</div>
       <div class="prox"></div><span class="ir">→</span>
     </a>
+
+    <a class="movil" href="consulta.html?g=postcomunion">📱 Versión de consulta móvil</a>
+    </div>
   </div>
 
   <div class="extra">
-    <a href="catequesis-sesion.html">📱 Sesiones de domingo para el móvil</a>
     <a href="oratorios.html#lista">Todos los oratorios</a>
   </div>
 </main>
